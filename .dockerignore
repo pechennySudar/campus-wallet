@@ -1,0 +1,8 @@
+.env
+.git
+evidence
+report
+slides
+__pycache__
+*.pyc
+VIVA_DEFENSE_GUIDE.md

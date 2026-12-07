@@ -1,0 +1,11 @@
+# Secrets: the real .env is never committed (only .env.example).
+.env
+# Personal viva notes stay out of Git (CLAUDE.md).
+VIVA_DEFENSE_GUIDE.md
+__pycache__/
+.pytest_cache/
+*.pyc
+# Local walkthrough artefacts from A3/A4.
+sample.txt
+backup-copy.txt
+restored-copy.txt
