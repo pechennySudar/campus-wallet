@@ -1,0 +1,4 @@
+Deleted original object for the recovery exercise: originals/cw-endterm-02/7d97a1bd-b8dd-443b-8e54-dbe649df1a83/sample.txt
+
+aws: [ERROR]: An error occurred (404) when calling the HeadObject operation: Not Found
+{"detail":"The original object is missing from storage: originals/cw-endterm-02/7d97a1bd-b8dd-443b-8e54-dbe649df1a83/sample.txt"}
