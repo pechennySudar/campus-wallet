@@ -7,6 +7,8 @@
 #
 #   scripts/demo.sh            # all steps
 #   scripts/demo.sh 4          # start at step 4 (state from earlier steps is in /tmp/cw_demo.env)
+# The demo must not overwrite the committed evidence in evidence/final (step 6 runs the B5 script).
+export EVIDENCE="${EVIDENCE:-/tmp/cw_demo_evidence}"
 source "$(dirname "$0")/lib.sh"
 START="${1:-1}"
 STATE=/tmp/cw_demo.env
@@ -73,7 +75,7 @@ fi
 
 if (( START <= 5 )); then
   step 5 "Lose the original receipt and restore it from the verified backup"
-  show "${DC[*]} exec -T api python scripts/simulate_loss.py originals/$RUN_ID/receipts/$TRANSFER_ID.json"
+  show "${DC[*]} exec -T api python scripts/simulate_loss.py originals/$RUN_ID/receipts/$TRANSFER_ID.json < /dev/null"
   echo "original now:"; curl -s "$API_URL/files/$RECEIPT_FILE_ID/download/original"; echo
   api POST "/files/$RECEIPT_FILE_ID/restore" | pretty
   curl -s "$API_URL/files/$RECEIPT_FILE_ID/download/restored" -o receipt-restored.json
@@ -92,13 +94,14 @@ if (( START <= 7 )); then
   step 7 "Database node failure and recovery"
   yb_admin list_tablets ysql.yugabyte ledger_entries 0
   # Stop the node that leads the ledger tablet (yb2 or yb3), so leadership has to move.
-  VICTIM=$(yb_admin list_tablets ysql.yugabyte ledger_entries 0 | grep -oE 'yb[23]:9100' | head -1 | cut -d: -f1)
+  VICTIM=$(yb_admin list_tablets ysql.yugabyte ledger_entries 0 | grep -oE 'yb[23]:9100' | head -1 | cut -d: -f1 || true)
   VICTIM=${VICTIM:-yb2}
   show "${DC[*]} stop $VICTIM"
   for i in 1 2 3; do
     api POST /transfers -H 'Content-Type: application/json' -H "Idempotency-Key: demo-$VICTIM-down-$(date +%s%N)" \
       -d "{\"from_account\":\"$SENDER_ID\",\"to_account\":\"$RECEIVER_ID\",\"amount\":\"1.00\"}" \
-      -o /dev/null -w "transfer with $VICTIM down: HTTP %{http_code} in %{time_total}s\n"
+      --max-time 40 -o /dev/null -w "transfer with $VICTIM down: HTTP %{http_code} in %{time_total}s\n" \
+      || echo "transfer with $VICTIM down: no answer within 40 s"
   done
   echo "ledger tablet leader now:"; yb_admin list_tablets ysql.yugabyte ledger_entries 0
   show "${DC[*]} start $VICTIM"; wait_healthy "$VICTIM" && echo "$VICTIM healthy again"

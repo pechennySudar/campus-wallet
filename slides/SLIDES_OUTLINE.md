@@ -1,7 +1,7 @@
 # Endterm Pre-Defense — 5 Slides (5–7 min incl. live demo)
 
 > The lab (A5) fixes the slide order: (1) problem and scope, (2) architecture and S3 keys, (3) checksum backup implementation, (4) loss/restore evidence, (5) limitations and final wallet plan. CLAUDE.md asks for failure modes, two-stage verification, live loss/restore demo steps, test outcomes and limitations. The outline below covers both with the lab order kept.
-> **[FILL]** = value from your own run. Every slide footer: `RUN_ID: cw-endterm-02 · commit [FILL short hash]`.
+> All values come from the run on 2026-12-07 (Ubuntu VM). Every slide footer: `RUN_ID: cw-endterm-02 · code commit cd50f92 · tag endterm-pre-defense`.
 
 ---
 
@@ -46,11 +46,16 @@
 - Failures: retry up to 3 attempts, then `FAILED` with `last_error`.
 - Restore adds a 3rd check: backup verified again **before** writing `restored/`.
 
-**Speaker note:** Show `[BACKUP-VERIFIED]` log line.
+**Speaker note:** Show `[BACKUP-VERIFIED]` log line (`evidence/a3_worker_log.txt`, 17:45:58 UTC).
 
 ## Slide 4 — Live demo: loss and restore evidence (≈2.5–3 min)
 
-**Run live, keep screenshots as backup.** Commands are the lab's A3/A4:
+**Run live, keep screenshots 06–08 from `evidence/screenshots/` as backup.** Commands are the lab's A3/A4. Values from my run:
+
+- `file_id` `7d97a1bd-b8dd-443b-8e54-dbe649df1a83`, 43 bytes, SHA-256 `63a08031…1fdbef1`
+- job `310b01c7-…` `VERIFIED` by `worker-1`, attempts = 1
+- after loss: `head-object` 404; restore → `RESTORED`, `original_present=false`; `RESTORE TEST PASSED`
+
 
 1. `curl …/health` → `status: ok`, your RUN_ID.
 2. Upload `sample.txt` → note `file_id`, `sha256`.
@@ -64,10 +69,10 @@
 
 | Test | Result |
 |---|---|
-| `test_upload_backup_loss_and_restore` | `[FILL: "1 passed in …s"]` |
-| `tests/test_resilience.py` (tamper, provisioning, validation) | `[FILL]` |
-| Measured backup lag (upload → BACKED_UP) | `[FILL] s` |
-| Measured restore time | `[FILL] s` |
+| `test_upload_backup_loss_and_restore` | `1 passed, 2 warnings in 3.98s` |
+| Full suite incl. `tests/test_resilience.py` (tamper, provisioning, validation) | `29 passed, 21 warnings in 17.72s` |
+| Backup lag (upload → BACKED_UP) | ≤ 3.98 s (bounded by the integration test); `VERIFIED` on attempt 1 |
+| Restore time | ≤ 3.98 s (same bound); one `POST /restore` call |
 
 ## Slide 5 — Limitations and final wallet plan (≈45 s)
 
@@ -75,6 +80,7 @@
 - Backups share the bucket, volume and laptop with originals → protects against object loss, **not** disk or host loss.
 - Files deleted before `VERIFIED` cannot be restored (RPO = backup lag).
 - One worker, serial throughput.
+- Seen in my run: low VM disk made YugabyteDB refuse writes, so the first upload failed; a busy port 8000 and broken VM DNS also needed fixing (report §8).
 - **Final project plan:** 3 YugabyteDB nodes (Raft), 2 workers using the same lease, wallet transfers with double-entry ledger, JSON receipts backed up and verified through this same pipeline.
 
 **Close:** "Upload, verify twice, lose the original, restore identical bytes, prove it with the hash."

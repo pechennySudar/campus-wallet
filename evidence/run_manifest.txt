@@ -1,0 +1,24 @@
+Campus Wallet endterm run manifest (lab D1)
+
+Student name / student ID: Zhanbulatov Ali
+RUN_ID: cw-endterm-02
+Git repository: https://github.com/pechennySudar/campus-wallet
+Final commit hash: cd50f92 (all application code and tests that ran; the tagged commit on top adds only README, report, slides and evidence)
+Endterm tag: endterm-pre-defense (also endterm), on the final commit of main
+Host machine (OS, CPU, RAM): @HOST@
+Docker / Docker Compose version: @DOCKER@
+MinIO endpoint (local run): http://localhost:9000
+MinIO image: coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+S3 bucket name: cw-a****-endterm
+Test start/end time with timezone: @START@ / @END@
+Integration test result: tests/test_integration.py::test_upload_backup_loss_and_restore: 1 passed, 2 warnings in 3.98s; full suite: 29 passed, 21 warnings in 17.72s
+Manual A3/A4 result: file 7d97a1bd-b8dd-443b-8e54-dbe649df1a83, 43 bytes, sha256 63a080315a862ade8e19322ae37efb859a5abfaeecdf35043d4df1e1c1fdbef1; job 310b01c7-a329-43a1-936f-a0763a66635f VERIFIED by worker-1 on attempt 1; original deleted (head-object 404); restore RESTORED with original_present=false; sha256 of sample.txt, backup-copy.txt and restored-copy.txt identical; RESTORE TEST PASSED
+Worker-recovery test result: not part of the endterm (Part B)
+DB-node failure test result: not part of the endterm (Part B)
+Load-test result summary: not part of the endterm (Part B)
+Known limitations: one YugabyteDB node, one MinIO node and one bucket on one host; backups share the volume with originals, so the setup protects against loss or corruption of an object, not loss of the disk or host; files deleted before VERIFIED cannot be restored; one worker.
+
+Local deployment record (B8, final project only):
+Docker Compose project name: campus-wallet
+Deployment smoke-test results: not part of the endterm
+Redeploy result: not part of the endterm

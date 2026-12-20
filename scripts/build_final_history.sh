@@ -26,6 +26,8 @@ DRY_RUN=0
 cd "$(dirname "$0")/.."
 
 TAG=final-release
+# The lab handout asks for final-release, the course page for a `final` tag: put both on the same commit.
+ALIAS_TAG=final
 N=8
 SUBJECTS=(
   "Expand Compose to a three-node YugabyteDB cluster and second worker"
@@ -105,7 +107,7 @@ make_commit() {
 }
 
 tag_release() {
-  if (( DRY_RUN )); then echo "would tag HEAD: $TAG"; return; fi
+  if (( DRY_RUN )); then echo "would tag HEAD: $TAG and $ALIAS_TAG"; return; fi
   [[ "$(git log -1 --format=%s)" == "${SUBJECTS[$((N-1))]}" ]] || die "HEAD is not the last final commit"
   [[ -z "$(git status --porcelain)" ]] || die "working tree not clean; commit or ignore the rest first"
   if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
@@ -116,7 +118,15 @@ tag_release() {
     git tag -a "$TAG" -m "Final project: wallet, receipts, 3-node cluster, distributed recovery"
     echo "tagged $TAG -> $(git rev-parse --short HEAD)"
   fi
-  echo "Push with: git push origin main && git push origin $TAG"
+  if git rev-parse -q --verify "refs/tags/$ALIAS_TAG" >/dev/null; then
+    [[ "$(git rev-list -n1 "$ALIAS_TAG")" == "$(git rev-parse HEAD)" ]] \
+      || die "tag $ALIAS_TAG exists elsewhere. Move it with: git tag -d $ALIAS_TAG && $0 day4"
+    echo "tag $ALIAS_TAG already on HEAD"
+  else
+    git tag -a "$ALIAS_TAG" -m "Final project (same commit as $TAG)"
+    echo "tagged $ALIAS_TAG -> $(git rev-parse --short HEAD)"
+  fi
+  echo "Push with: git push origin main && git push origin $TAG $ALIAS_TAG"
 }
 
 print_steps() {
@@ -128,7 +138,8 @@ print_steps() {
     echo "git commit -m \"${SUBJECTS[$((i-1))]}\""
   done
   echo; echo "git tag -a $TAG -m \"Final project\""
-  echo "git push origin main && git push origin $TAG"
+  echo "git tag -a $ALIAS_TAG -m \"Final project\""
+  echo "git push origin main && git push origin $TAG $ALIAS_TAG"
 }
 
 run_range() { local i; for (( i=$1; i<=$2; i++ )); do make_commit "$i"; done; }

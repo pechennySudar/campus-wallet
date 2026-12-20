@@ -1,68 +1,67 @@
-[2026-12-20T13:39:38.918923479Z] B5 lease recovery RUN_ID=cw-final-01 LEASE_SECONDS=15 WORKER_DELAY_SECONDS=10
+[2026-12-20T14:09:36.625784522Z] B5 lease recovery RUN_ID=cw-final-01 LEASE_SECONDS=15 WORKER_DELAY_SECONDS=10
  Container campus-wallet-yb1-1 Running 
  Container campus-wallet-minio-1 Running 
  Container campus-wallet-backup-worker-2-1 Recreate 
  Container campus-wallet-backup-worker-1-1 Recreate 
- Container campus-wallet-backup-worker-1-1 Recreated 
  Container campus-wallet-backup-worker-2-1 Recreated 
- Container campus-wallet-yb1-1 Waiting 
+ Container campus-wallet-backup-worker-1-1 Recreated 
  Container campus-wallet-minio-1 Waiting 
- Container campus-wallet-minio-1 Healthy 
+ Container campus-wallet-yb1-1 Waiting 
  Container campus-wallet-yb1-1 Healthy 
- Container campus-wallet-backup-worker-1-1 Starting 
+ Container campus-wallet-minio-1 Healthy 
  Container campus-wallet-backup-worker-2-1 Starting 
- Container campus-wallet-backup-worker-1-1 Started 
+ Container campus-wallet-backup-worker-1-1 Starting 
  Container campus-wallet-backup-worker-2-1 Started 
-[2026-12-20T13:39:51.323012659Z] uploaded file_id=0bde9446-59d0-4dfc-b996-c58a5bb893d4
-[2026-12-20T13:39:53.663728549Z] job is RUNNING, owner=worker-1
+ Container campus-wallet-backup-worker-1-1 Started 
+[2026-12-20T14:09:48.921178999Z] uploaded file_id=3df036c8-4913-431f-ad42-0ac2e3f1292d
+[2026-12-20T14:09:51.263997635Z] job is RUNNING, owner=worker-2
                 job_id                | status  | worker_id | attempts |          lease_until          |            db_now             
 --------------------------------------+---------+-----------+----------+-------------------------------+-------------------------------
- 68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-1  |        1 | 2026-12-20 13:40:08.065175+00 | 2026-12-20 13:39:53.808344+00
+ 6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-2  |        1 | 2026-12-20 14:10:05.461332+00 | 2026-12-20 14:09:51.413312+00
 (1 row)
 
- Container campus-wallet-backup-worker-1-1 Killing 
- Container campus-wallet-backup-worker-1-1 Killed 
-[2026-12-20T13:39:54.158078169Z] killed backup-worker-1 (simulated crash mid-job)
-[2026-12-20T13:39:54.367991872Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-1  |        1 | 2026-12-20 13:40:08.065175+00 | 2026-12-20 13:39:54.31033+00
-[2026-12-20T13:39:56.577563114Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-1  |        1 | 2026-12-20 13:40:08.065175+00 | 2026-12-20 13:39:56.511433+00
-[2026-12-20T13:39:58.788934957Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-1  |        1 | 2026-12-20 13:40:08.065175+00 | 2026-12-20 13:39:58.723882+00
-[2026-12-20T13:40:00.999937764Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-1  |        1 | 2026-12-20 13:40:08.065175+00 | 2026-12-20 13:40:00.946307+00
-[2026-12-20T13:40:03.210069251Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-1  |        1 | 2026-12-20 13:40:08.065175+00 | 2026-12-20 13:40:03.158191+00
-[2026-12-20T13:40:05.420576665Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-1  |        1 | 2026-12-20 13:40:08.065175+00 | 2026-12-20 13:40:05.357839+00
-[2026-12-20T13:40:07.631590655Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-1  |        1 | 2026-12-20 13:40:08.065175+00 | 2026-12-20 13:40:07.568433+00
-[2026-12-20T13:40:09.844159318Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-2  |        2 | 2026-12-20 13:40:23.603381+00 | 2026-12-20 13:40:09.778402+00
-[2026-12-20T13:40:12.53561450Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-2  |        2 | 2026-12-20 13:40:23.603381+00 | 2026-12-20 13:40:11.987671+00
-[2026-12-20T13:40:14.263118703Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-2  |        2 | 2026-12-20 13:40:23.603381+00 | 2026-12-20 13:40:14.204985+00
-[2026-12-20T13:40:16.473290168Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-2  |        2 | 2026-12-20 13:40:23.603381+00 | 2026-12-20 13:40:16.408158+00
-[2026-12-20T13:40:18.683828767Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | RUNNING | worker-2  |        2 | 2026-12-20 13:40:23.603381+00 | 2026-12-20 13:40:18.617377+00
-[2026-12-20T13:40:20.894283540Z] poll:  68ebc697-9562-4b01-a934-ba4b45e5671e | VERIFIED | worker-2  |        2 |             | 2026-12-20 13:40:20.828889+00
-[2026-12-20T13:40:20.910362064Z] job VERIFIED again after 27.0 s (poll granularity 2 s)
+ Container campus-wallet-backup-worker-2-1 Killing 
+ Container campus-wallet-backup-worker-2-1 Killed 
+[2026-12-20T14:09:51.766977614Z] killed backup-worker-2 (simulated crash mid-job)
+[2026-12-20T14:09:51.977167300Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-2  |        1 | 2026-12-20 14:10:05.461332+00 | 2026-12-20 14:09:51.913041+00
+[2026-12-20T14:09:54.186853061Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-2  |        1 | 2026-12-20 14:10:05.461332+00 | 2026-12-20 14:09:54.130192+00
+[2026-12-20T14:09:56.397408079Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-2  |        1 | 2026-12-20 14:10:05.461332+00 | 2026-12-20 14:09:56.330194+00
+[2026-12-20T14:09:58.607435047Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-2  |        1 | 2026-12-20 14:10:05.461332+00 | 2026-12-20 14:09:58.546863+00
+[2026-12-20T14:10:00.817708126Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-2  |        1 | 2026-12-20 14:10:05.461332+00 | 2026-12-20 14:10:00.761552+00
+[2026-12-20T14:10:03.28007222Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-2  |        1 | 2026-12-20 14:10:05.461332+00 | 2026-12-20 14:10:02.963151+00
+[2026-12-20T14:10:05.238043205Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-2  |        1 | 2026-12-20 14:10:05.461332+00 | 2026-12-20 14:10:05.17167+00
+[2026-12-20T14:10:07.448795751Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-1  |        2 | 2026-12-20 14:10:20.969977+00 | 2026-12-20 14:10:07.384026+00
+[2026-12-20T14:10:09.659095243Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-1  |        2 | 2026-12-20 14:10:20.969977+00 | 2026-12-20 14:10:09.594639+00
+[2026-12-20T14:10:11.868860101Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-1  |        2 | 2026-12-20 14:10:20.969977+00 | 2026-12-20 14:10:11.806128+00
+[2026-12-20T14:10:14.78958254Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | RUNNING | worker-1  |        2 | 2026-12-20 14:10:20.969977+00 | 2026-12-20 14:10:14.021712+00
+[2026-12-20T14:10:16.289112970Z] poll:  6459b431-d65f-48a7-90c2-b8545d63bd12 | VERIFIED | worker-1  |        2 |             | 2026-12-20 14:10:16.229265+00
+[2026-12-20T14:10:16.305442888Z] job VERIFIED again after 24.8 s (poll granularity 2 s)
                 job_id                |  status  | worker_id | attempts | lease_until |            db_now             
 --------------------------------------+----------+-----------+----------+-------------+-------------------------------
- 68ebc697-9562-4b01-a934-ba4b45e5671e | VERIFIED | worker-2  |        2 |             | 2026-12-20 13:40:21.054051+00
+ 6459b431-d65f-48a7-90c2-b8545d63bd12 | VERIFIED | worker-1  |        2 |             | 2026-12-20 14:10:16.452673+00
 (1 row)
 
-{"file":{"file_id":"0bde9446-59d0-4dfc-b996-c58a5bb893d4","run_id":"cw-final-01","owner_name":"b5-lease","original_name":"b5_lease_sample.txt","file_kind":"UPLOAD","transfer_id":null,"sha256":"b06f10c717024b75d60b331c9919bb748a23589ffe317239e842933183ef780b","size_bytes":68,"status":"BACKED_UP"},"backup_job":{"status":"VERIFIED","worker_id":"worker-2","attempts":2,"last_error":null}}
-[2026-12-20T13:40:21.192177205Z] survivor logs:
-2026-12-20 13:40:08,700 INFO replicator [BACKUP-CLAIMED] job=68ebc697-9562-4b01-a934-ba4b45e5671e file_id=0bde9446-59d0-4dfc-b996-c58a5bb893d4 worker=worker-2 attempts=2 lease=15s
-2026-12-20 13:40:08,750 INFO replicator [BACKUP-DELAY] sleeping 10s before copy file_id=0bde9446-59d0-4dfc-b996-c58a5bb893d4
-2026-12-20 13:40:18,848 INFO replicator [BACKUP-VERIFIED] file_id=0bde9446-59d0-4dfc-b996-c58a5bb893d4 job=68ebc697-9562-4b01-a934-ba4b45e5671e worker=worker-2 attempts=2 sha256=b06f10c717024b75d60b331c9919bb748a23589ffe317239e842933183ef780b key=backups/cw-final-01/0bde9446-59d0-4dfc-b996-c58a5bb893d4/b5_lease_sample.txt
-[2026-12-20T13:40:21.301715321Z] killed worker logs:
-2026-12-20 13:39:53,162 INFO replicator [BACKUP-CLAIMED] job=68ebc697-9562-4b01-a934-ba4b45e5671e file_id=0bde9446-59d0-4dfc-b996-c58a5bb893d4 worker=worker-1 attempts=1 lease=15s
-2026-12-20 13:39:53,212 INFO replicator [BACKUP-DELAY] sleeping 10s before copy file_id=0bde9446-59d0-4dfc-b996-c58a5bb893d4
-[2026-12-20T13:40:21.402080571Z] restoring normal settings (WORKER_DELAY_SECONDS=0) and restarting backup-worker-1
- Container campus-wallet-minio-1 Running 
+{"file":{"file_id":"3df036c8-4913-431f-ad42-0ac2e3f1292d","run_id":"cw-final-01","owner_name":"b5-lease","original_name":"b5_lease_sample.txt","file_kind":"UPLOAD","transfer_id":null,"sha256":"b651b100dec2b23dde1ddb2d92459d542ed6b84be23263aeaac363499720b54e","size_bytes":68,"status":"BACKED_UP"},"backup_job":{"status":"VERIFIED","worker_id":"worker-1","attempts":2,"last_error":null}}
+[2026-12-20T14:10:16.580782130Z] survivor logs:
+2026-12-20 14:10:06,067 INFO replicator [BACKUP-CLAIMED] job=6459b431-d65f-48a7-90c2-b8545d63bd12 file_id=3df036c8-4913-431f-ad42-0ac2e3f1292d worker=worker-1 attempts=2 lease=15s
+2026-12-20 14:10:06,118 INFO replicator [BACKUP-DELAY] sleeping 10s before copy file_id=3df036c8-4913-431f-ad42-0ac2e3f1292d
+2026-12-20 14:10:16,227 INFO replicator [BACKUP-VERIFIED] file_id=3df036c8-4913-431f-ad42-0ac2e3f1292d job=6459b431-d65f-48a7-90c2-b8545d63bd12 worker=worker-1 attempts=2 sha256=b651b100dec2b23dde1ddb2d92459d542ed6b84be23263aeaac363499720b54e key=backups/cw-final-01/3df036c8-4913-431f-ad42-0ac2e3f1292d/b5_lease_sample.txt
+[2026-12-20T14:10:16.680504109Z] killed worker logs:
+2026-12-20 14:09:50,566 INFO replicator [BACKUP-CLAIMED] job=6459b431-d65f-48a7-90c2-b8545d63bd12 file_id=3df036c8-4913-431f-ad42-0ac2e3f1292d worker=worker-2 attempts=1 lease=15s
+2026-12-20 14:09:50,617 INFO replicator [BACKUP-DELAY] sleeping 10s before copy file_id=3df036c8-4913-431f-ad42-0ac2e3f1292d
+[2026-12-20T14:10:16.781223223Z] restoring normal settings (WORKER_DELAY_SECONDS=0) and restarting backup-worker-2
  Container campus-wallet-yb1-1 Running 
+ Container campus-wallet-minio-1 Running 
  Container campus-wallet-backup-worker-2-1 Recreate 
  Container campus-wallet-backup-worker-1-1 Recreate 
- Container campus-wallet-backup-worker-1-1 Recreated 
  Container campus-wallet-backup-worker-2-1 Recreated 
- Container campus-wallet-yb1-1 Waiting 
+ Container campus-wallet-backup-worker-1-1 Recreated 
  Container campus-wallet-minio-1 Waiting 
- Container campus-wallet-minio-1 Healthy 
+ Container campus-wallet-yb1-1 Waiting 
  Container campus-wallet-yb1-1 Healthy 
+ Container campus-wallet-minio-1 Healthy 
  Container campus-wallet-backup-worker-2-1 Starting 
  Container campus-wallet-backup-worker-1-1 Starting 
  Container campus-wallet-backup-worker-2-1 Started 
  Container campus-wallet-backup-worker-1-1 Started 
-[2026-12-20T13:40:25.388570239Z] B5 done: evidence in evidence/final/b5_lease_recovery.txt
+[2026-12-20T14:10:20.818591198Z] B5 done: evidence in evidence/final/b5_lease_recovery.txt

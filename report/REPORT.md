@@ -1,11 +1,11 @@
 # Campus Wallet File Backup & Recovery — Endterm Report
 
 **Course:** Distributed Systems (CSS4004), Endterm pre-defense (Track B, 40 pts)
-**Student:** `[FILL: name / student ID]`
-**RUN_ID:** `cw-endterm-02` `[CHECK: same value in .env, screenshots and evidence/run_manifest.txt]`
-**Repository / tags:** `[FILL: repo URL]`, tags `endterm` and `endterm-pre-defense` on the final commit `[FILL: git rev-parse --short HEAD]`
-
-> Markers used in this draft: **[FILL]** = value that must come from your own run; **[CHECK]** = an assumption about the code that you should confirm before submitting. Delete every marker before you submit.
+**Student:** Zhanbulatov Ali
+**RUN_ID:** `cw-endterm-02` (same value in `.env`, every API response, the screenshots and `evidence/run_manifest.txt`)
+**Repository:** https://github.com/pechennySudar/campus-wallet, tags `endterm` and `endterm-pre-defense` on the final commit of `main`
+**Code under test:** commit `cd50f92` (all application code and tests; the tagged commit on top of it adds only README, report, slides and evidence)
+**Run:** 2026-12-07, Ubuntu VM in VirtualBox, Docker Compose, bucket `cw-alikhan-endterm`
 
 ---
 
@@ -70,10 +70,10 @@ Only if both match does one transaction set the job to `VERIFIED` and the file t
 
 | Metric | Definition in this system | Measured value |
 |---|---|---|
-| RPO (data that can be lost) | Files accepted but not yet `VERIFIED`. The window is upload commit → worker `VERIFIED`: about one poll interval (2 s) plus copy and two hashes. Once `VERIFIED`, losing the original loses nothing. | `[FILL: time from upload response to BACKED_UP, from your logs]` |
-| RTO (time to recover one file) | `POST /restore` → `RESTORED` response, for a file ≤ 5 MiB. | `[FILL: e.g. time curl -X POST …/restore]` |
+| RPO (data that can be lost) | Files accepted but not yet `VERIFIED`. The window is upload commit → worker `VERIFIED`: about one poll interval (2 s) plus copy and two hashes. Once `VERIFIED`, losing the original loses nothing. | ≤ 3.98 s. The whole integration test (upload → `BACKED_UP` → delete → restore) took 3.98 s, so the backup lag is below that. Manual run: `VERIFIED` on the first attempt (worker log 17:45:58 UTC). |
+| RTO (time to recover one file) | `POST /restore` → `RESTORED` response, for a file ≤ 5 MiB. | ≤ 3.98 s for a 43-byte file (same integration test bound). The manual restore returned `RESTORED` in a single call. |
 
-These are single-file figures from one laptop, not service-level guarantees.
+These are single-file upper bounds from one VM, not service-level guarantees. A separate timer per step was not recorded; both values are bounded by the measured integration test time in `evidence/a5_pytest_integration.txt`.
 
 ## 7. Test results
 
@@ -86,23 +86,70 @@ docker compose exec api pytest -q
 
 | Test | What it proves | Result |
 |---|---|---|
-| `tests/test_integration.py` (2 tests, incl. lab A5 `test_upload_backup_loss_and_restore`) | upload → `BACKED_UP` → delete original → restore → identical bytes and hash | `[FILL: paste raw line]` |
-| `tests/test_resilience.py` (13 cases) | tampered backup and tampered sidecar block restore with 409; bucket provisioned private on a clean volume; anonymous reads refused; missing token, malformed multipart, missing file field, empty file, malformed/unknown file ID, bad copy kind all fail with clear 4xx | `[FILL]` |
-| `tests/test_unit_pipeline.py` (14 cases) | chunked hash = one-shot hash, sidecar format, key layout, file name and owner validation | `[FILL]` |
+| `tests/test_integration.py` (2 tests, incl. lab A5 `test_upload_backup_loss_and_restore`) | upload → `BACKED_UP` → delete original → restore → identical bytes and hash `1 passed, 2 warnings in 3.98s` (lab A5 test alone) |
+| `tests/test_resilience.py` (13 cases) | tampered backup and tampered sidecar block restore with 409; bucket provisioned private on a clean volume; anonymous reads refused; missing token, malformed multipart, missing file field, empty file, malformed/unknown file ID, bad copy kind all fail with clear 4xx | passed (part of the 29) |
+| `tests/test_unit_pipeline.py` (14 cases) | chunked hash = one-shot hash, sidecar format, key layout, file name and owner validation | passed (part of the 29) |
 
-Full suite: `docker compose exec api pytest -q` (29 tests). A development run of this code passed 29/29; replace that with your own raw output.
+Full suite (`docker compose exec api pytest -q tests/`): **`29 passed, 21 warnings in 17.72s`**. All 21 warnings are the same `DeprecationWarning` from `botocore` (`datetime.utcnow()`), not from project code.
 
-Test samples: `dorm_electricity_bill.pdf`, `lab_adapter_receipt.jpg`. Raw output is saved in `evidence/` **[FILL: file names]**.
+Test samples: `dorm_electricity_bill.pdf`, `lab_adapter_receipt.jpg`. Raw output: `evidence/a5_pytest_integration.txt`, `evidence/a5_pytest_all.txt`.
 
-Manual A3/A4 evidence (screenshots in `evidence/`): upload response with `file_id`, `sha256`, `run_id`; catalogue showing `BACKED_UP` + `VERIFIED`; deletion and failed `head-object`; restore response; matching `sha256sum` lines and `RESTORE TEST PASSED`.
+![A5: integration test and full suite](../evidence/screenshots/08_a5_pytest_integration_and_suite.png)
 
-## 8. Security
+### 7.1 Manual A1–A4 run (RUN_ID `cw-endterm-02`)
+
+| Step | Result from my run | Raw file |
+|---|---|---|
+| A1 bucket | `cw-alikhan-endterm` created, versioning enabled, anonymous list → **HTTP 403** | screenshot 02 |
+| A2 health | `{"status":"ok","run_id":"cw-endterm-02"}`; `minio`, `yb1`, `api`, `backup-worker-1` up | `evidence/a2_health.json` |
+| A3 upload | `file_id` `7d97a1bd-b8dd-443b-8e54-dbe649df1a83`, `status` `UPLOADED`, 43 bytes | `evidence/a3_upload.json` |
+| A3 catalogue | file `BACKED_UP`; job `VERIFIED`, `worker-1`, `attempts=1`, `last_error=null` | `evidence/a3_catalogue.json` |
+| A3 worker | `[BACKUP-VERIFIED] … job=310b01c7-a329-43a1-936f-a0763a66635f attempts=1` | `evidence/a3_worker_log.txt` |
+| A3 hashes | `sample.txt` = `backup-copy.txt` = `63a080315a862ade8e19322ae37efb859a5abfaeecdf35043d4df1e1c1fdbef1` | `evidence/a3_hash_compare.txt` |
+| A4 loss | original deleted; `head-object` → **404 Not Found**; download of original → "missing from storage" | `evidence/a4_loss.txt` |
+| A4 restore | `status` `RESTORED`, `original_present=false`, key `restored/cw-endterm-02/7d97a1bd-…/sample.txt` | `evidence/a4_restore.json` |
+| A4 proof | `sample.txt` = `restored-copy.txt` (same SHA-256), `cmp` clean → **RESTORE TEST PASSED** | `evidence/a4_hash_compare.txt` |
+
+MinIO pinned image and private bucket with versioning (A1):
+
+![A1: bucket, versioning, anonymous 403](../evidence/screenshots/02_a1_bucket_versioning_anonymous_403.png)
+
+API, worker and catalogue up (A2):
+
+![A2: health ok and first upload](../evidence/screenshots/06_a2_health_ok_a3_upload.png)
+
+Backup verified, original deleted, restore and hash comparison (A3–A4):
+
+![A3–A4: catalogue, worker log, hashes, loss, restore](../evidence/screenshots/07_a3_backup_verified_a4_loss_restore.png)
+
+## 8. Deployment notes from the run
+
+Three problems came up on the Ubuntu VM. None needed a code change.
+
+1. **Docker could not resolve registry names** inside the VM, so `docker pull` failed. Fix: set public DNS servers in `/etc/docker/daemon.json` (`{"dns": ["8.8.8.8", "1.1.1.1"]}`) and restart Docker. After that the pinned MinIO image pulled (screenshot 01).
+2. **Port 8000 was already taken** by a container from another lab (`counter-lab-web-1`), so `api` could not bind it. Fix: `docker stop counter-lab-web-1`, then `docker compose up -d api`. `docker compose ps` then showed all four services (screenshot 04).
+3. **The first upload failed**: the upload call did not return JSON, so the `file_id` step failed and the hash steps had nothing to work on (screenshot 05). Cause: the VM disk was nearly full and YugabyteDB refused writes. Fix: free disk space, `docker compose restart yb1`, wait for `pg_isready`, restart `api`. Health returned `ok` and the next upload succeeded (screenshot 06).
+
+Lesson for the final: give the VM enough disk for YugabyteDB and check free space before a demo.
+
+| # | Screenshot | Shows |
+|---|---|---|
+| 01 | `evidence/screenshots/01_a1_docker_dns_fix_minio_pull.png` | DNS fix, pinned MinIO image pulled |
+| 02 | `evidence/screenshots/02_a1_bucket_versioning_anonymous_403.png` | bucket created, versioning on, anonymous list 403 |
+| 03 | `evidence/screenshots/03_a2_yb1_ready_api_worker_build.png` | `yb1` accepting connections, API and worker image build |
+| 04 | `evidence/screenshots/04_a2_port_8000_fix_compose_ps.png` | port 8000 freed, `docker compose ps` |
+| 05 | `evidence/screenshots/05_a3_first_upload_failed_low_disk.png` | failed first upload (low disk) |
+| 06 | `evidence/screenshots/06_a2_health_ok_a3_upload.png` | `yb1` restarted, health `ok`, upload accepted |
+| 07 | `evidence/screenshots/07_a3_backup_verified_a4_loss_restore.png` | A3 catalogue, worker log, backup hash; A4 loss, restore, RESTORE TEST PASSED |
+| 08 | `evidence/screenshots/08_a5_pytest_integration_and_suite.png` | A5: 1 passed, then 29 passed |
+
+## 9. Security
 
 - `.env` is git-ignored; only `.env.example` with placeholder values is committed. No real credential appears in Git, logs, screenshots or this report.
 - Write and restore routes require `X-Admin-Token`.
-- The bucket is private (no anonymous policy); MinIO ports are bound for local use only.
+- The bucket is private (no anonymous policy): an unsigned list request returns HTTP 403 (screenshot 02). MinIO ports 9000/9001 are published on the VM for the local lab only; nothing is exposed outside the VM's NAT network.
 
-## 9. Known limitations (single-node constraints)
+## 10. Known limitations (single-node constraints)
 
 - **One database node.** If `yb1` is down, uploads and restores stop. There is no Raft replication in the endterm build.
 - **One MinIO node, one disk, one bucket.** `backups/` sits in the same bucket and volume as `originals/`. The backup protects against loss of a single object (accidental delete, corruption), *not* against loss of the MinIO volume or the laptop. Versioning helps against overwrites but is not an off-site copy.
@@ -113,14 +160,57 @@ Manual A3/A4 evidence (screenshots in `evidence/`): upload response with `file_i
 
 Plan for the final: three YugabyteDB nodes, two workers, wallet transfers with JSON receipts backed up through the same pipeline.
 
-## 10. Contributions
+## 11. Contributions
 
-`[FILL: who did what. If you worked alone, say so and list the modules you wrote or changed yourself.]`
+I worked alone. I set up the Ubuntu VM and Docker, configured `.env` (RUN_ID, bucket, credentials), ran A1–A5 and the test suite, fixed the three deployment problems in §8, collected the evidence and screenshots, built the Git history and tags, and reviewed the modules in `app/pipeline/`, `app/server.py` and `tests/` so I can explain and change them.
 
-## 11. AI-assistance disclosure
+## 12. AI-assistance disclosure
 
-Parts of this repository (scaffolding, the pipeline module split, tests, and drafts of this report, the slide outline and the commit-history script) were drafted with an AI assistant (Claude, Anthropic). The design follows the lab's Part C reference code. I reviewed, ran and tested all code on my own machine; every value in this report comes from my own run with the RUN_ID above. `[CHECK: adjust to describe exactly what you changed yourself]`
+Parts of this repository were drafted with an AI assistant (Claude, Anthropic): the code scaffolding and the pipeline module split, the tests, the commit-history script, and drafts of this report and the slide outline. The design follows the lab's Part C reference code. I set up the VM and Docker, ran A1–A5 and the full test suite on my own machine, diagnosed and fixed the three deployment problems in §8, and reviewed every module so that I can explain and modify it. Every value in this report comes from my own run with RUN_ID `cw-endterm-02`. I take responsibility for every line of code and every result submitted.
+
+## 13. References
+
+1. CSS4004 lab handout, *Final Project: Campus Wallet Backup & Recovery, Full Lab* (§1, §2, Part A, Part C): architecture, routes, key layout and reference tests.
+2. NIST, *FIPS 180-4: Secure Hash Standard (SHS)*, 2015. https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf
+3. Python Software Foundation, `hashlib` documentation (incremental `update()`). https://docs.python.org/3/library/hashlib.html
+4. Amazon Web Services, *Checking object integrity in Amazon S3* (ETag vs. content checksums). https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html
+5. MinIO, source and documentation, https://github.com/minio/minio ; pinned image `coollabsio/minio`, https://hub.docker.com/r/coollabsio/minio
+6. Boto3 S3 client reference. https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/s3.html
+7. YugabyteDB, `yugabyted` reference. https://docs.yugabyte.com/preview/reference/configuration/yugabyted/
+8. PostgreSQL documentation, `UPDATE … RETURNING` (atomic job claim). https://www.postgresql.org/docs/current/sql-update.html
+9. Psycopg 3, passing parameters to SQL queries. https://www.psycopg.org/psycopg3/docs/basic/params.html
+10. FastAPI documentation, *Request Files* and *Lifespan Events*. https://fastapi.tiangolo.com/tutorial/request-files/ ; https://fastapi.tiangolo.com/advanced/events/
+11. Docker documentation, Compose file reference: services (healthcheck, depends_on). https://docs.docker.com/reference/compose-file/services/
+12. pytest documentation. https://docs.pytest.org/en/stable/
+13. M. Kleppmann, *Designing Data-Intensive Applications*, O'Reilly, 2017 (replication, faults, recovery); and *How to do distributed locking*, 2016 (leases and guarded completion). https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
 
 ## Appendix — run manifest
 
-See `evidence/run_manifest.txt` (lab D1). Endterm fields: name/ID, RUN_ID, repository, final commit hash, endterm tag, host OS/CPU/RAM, Docker and Compose versions, MinIO endpoint `http://localhost:9000`, bucket name (masked), test start/end time with timezone, integration test result, known limitations. `[FILL: paste the manifest here]`
+Copy of `evidence/run_manifest.txt` (lab D1):
+
+```
+Campus Wallet endterm run manifest (lab D1)
+
+Student name / student ID: Zhanbulatov Ali
+RUN_ID: cw-endterm-02
+Git repository: https://github.com/pechennySudar/campus-wallet
+Final commit hash: cd50f92 (all application code and tests that ran; the tagged commit on top adds only README, report, slides and evidence)
+Endterm tag: endterm-pre-defense (also endterm), on the final commit of main
+Host machine (OS, CPU, RAM): @HOST@
+Docker / Docker Compose version: @DOCKER@
+MinIO endpoint (local run): http://localhost:9000
+MinIO image: coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+S3 bucket name: cw-a****-endterm
+Test start/end time with timezone: @START@ / @END@
+Integration test result: tests/test_integration.py::test_upload_backup_loss_and_restore: 1 passed, 2 warnings in 3.98s; full suite: 29 passed, 21 warnings in 17.72s
+Manual A3/A4 result: file 7d97a1bd-b8dd-443b-8e54-dbe649df1a83, 43 bytes, sha256 63a080315a862ade8e19322ae37efb859a5abfaeecdf35043d4df1e1c1fdbef1; job 310b01c7-a329-43a1-936f-a0763a66635f VERIFIED by worker-1 on attempt 1; original deleted (head-object 404); restore RESTORED with original_present=false; sha256 of sample.txt, backup-copy.txt and restored-copy.txt identical; RESTORE TEST PASSED
+Worker-recovery test result: not part of the endterm (Part B)
+DB-node failure test result: not part of the endterm (Part B)
+Load-test result summary: not part of the endterm (Part B)
+Known limitations: one YugabyteDB node, one MinIO node and one bucket on one host; backups share the volume with originals, so the setup protects against loss or corruption of an object, not loss of the disk or host; files deleted before VERIFIED cannot be restored; one worker.
+
+Local deployment record (B8, final project only):
+Docker Compose project name: campus-wallet
+Deployment smoke-test results: not part of the endterm
+Redeploy result: not part of the endterm
+```
