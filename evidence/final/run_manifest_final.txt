@@ -1,0 +1,25 @@
+Campus Wallet final run manifest (lab D1)
+
+Student name / student ID: Zhanbulatov Ali / [FILL student ID]
+RUN_ID: [FILL e.g. cw-final-01]
+Git repository: https://github.com/pechennySudar/campus-wallet
+Final commit hash: [FILL git rev-parse --short final-release]
+Endterm tag: endterm-pre-defense
+Final tag: final-release
+Host machine (OS, CPU, RAM): [FILL: lsb_release -ds; nproc; free -h]
+Docker / Docker Compose version: [FILL: docker --version; docker compose version]
+YugabyteDB image: yugabytedb/yugabyte:2026.1.3.2-b1 (yb1, yb2, yb3, RF 3)
+MinIO endpoint (local run): http://localhost:9000
+MinIO image: coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+S3 bucket name: [FILL masked, e.g. cw-a****-endterm]
+Test start/end time with timezone: [FILL first/last timestamp in evidence/final, UTC+5]
+Integration test result: [FILL from b7_pytest_integration.txt and b7_pytest_all.txt]
+Worker-recovery test result: [FILL from b5_lease_recovery.txt: owner, killed, attempts, seconds]
+DB-node failure test result: [FILL from b6/summary.json and b6/events.log]
+Load-test result summary: [FILL from b9_load.jsonl: rps/median/p95/errors for 1, 5, 10]
+Known limitations: three DB containers on one host (no host-level HA); RF3 tolerates one node failure, not two; single MinIO node, backups in the same bucket/host; asynchronous receipt (short RECEIPT_PENDING window); hot-account lock contention under load.
+
+Local deployment record (B8):
+Docker Compose project name: [FILL from b8_deploy.txt]
+Deployment smoke-test results (health, transfer, restore): [FILL from b8_deploy.txt]
+Redeploy result (data survived the restart): [FILL REDEPLOY OK line + counts]

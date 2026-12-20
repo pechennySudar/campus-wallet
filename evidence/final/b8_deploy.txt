@@ -1,0 +1,113 @@
+[2026-12-20T13:54:09.860164957Z] B8 deployment check RUN_ID=cw-final-01
+git commit: 948d124b7342450f469429b910aafcc48589cf9e  tag: none
+compose project: campus-wallet
+Docker version 29.9.3, build 5457199
+Docker Compose version v5.7.1
+SERVICE           IMAGE                                           STATUS
+api               campus-wallet-api                               Up About a minute (healthy)
+backup-worker-1   campus-wallet-backup-worker-1                   Up About a minute
+backup-worker-2   campus-wallet-backup-worker-2                   Up About a minute
+minio             coollabsio/minio:RELEASE.2025-10-15T17-29-55Z   Up 38 minutes (healthy)
+yb1               yugabytedb/yugabyte:2026.1.3.2-b1               Up 2 minutes (healthy)
+yb2               yugabytedb/yugabyte:2026.1.3.2-b1               Up 8 minutes (healthy)
+yb3               yugabytedb/yugabyte:2026.1.3.2-b1               Up 8 minutes (healthy)
+campus-wallet_minio-data
+campus-wallet_yb1-data
+campus-wallet_yb2-data
+campus-wallet_yb3-data
+[2026-12-20T13:54:10.175400948Z] 1. health
+{"status":"ok","run_id":"cw-final-01"}
+[2026-12-20T13:54:10.206621462Z] 2. transfer
+{"transfer_id":"899bcffd-71ea-4f9e-8a9f-b055c10ebbe3","run_id":"cw-final-01","idempotency_key":"b8-1797774850","from_account":"73a2135c-e85f-40ac-9821-8ff885372673","to_account":"46aa0933-5bda-4832-92fa-6cce01e30a5d","amount":"10.00","status":"RECEIPT_PENDING","receipt":{"file_id":"9abf3df0-e277-4aee-8162-1d8eaf5b4a34","run_id":"cw-final-01","owner_name":"wallet-service","original_name":"receipt-899bcffd-71ea-4f9e-8a9f-b055c10ebbe3.json","file_kind":"RECEIPT","transfer_id":"899bcffd-71ea-4f9e-8a9f-b055c10ebbe3","sha256":null,"size_bytes":null,"status":"PENDING"}}
+[{"entry_id":"34e76c5f-6014-44f3-aa44-6614cad5ede6","transfer_id":"899bcffd-71ea-4f9e-8a9f-b055c10ebbe3","account_id":"46aa0933-5bda-4832-92fa-6cce01e30a5d","direction":"CREDIT","amount":"10.00"},{"entry_id":"4c780b89-7467-4967-b114-27b03d940536","transfer_id":"899bcffd-71ea-4f9e-8a9f-b055c10ebbe3","account_id":"73a2135c-e85f-40ac-9821-8ff885372673","direction":"DEBIT","amount":"10.00"}]
+[2026-12-20T13:54:10.601558707Z] 3. receipt backup
+[2026-12-20T13:54:12.763715450Z] receipt 9abf3df0-e277-4aee-8162-1d8eaf5b4a34 BACKED_UP
+{"file":{"file_id":"9abf3df0-e277-4aee-8162-1d8eaf5b4a34","run_id":"cw-final-01","owner_name":"wallet-service","original_name":"receipt-899bcffd-71ea-4f9e-8a9f-b055c10ebbe3.json","file_kind":"RECEIPT","transfer_id":"899bcffd-71ea-4f9e-8a9f-b055c10ebbe3","sha256":"171d5a57097e80bc60930e81a6b1b1852498a473ad8e8c3e715e05f7259d009c","size_bytes":553,"status":"BACKED_UP"},"backup_job":{"status":"VERIFIED","worker_id":"worker-2","attempts":1,"last_error":null}}
+[2026-12-20T13:54:12.838254688Z] 4. upload, lose original, restore
+{"file_id":"32a5957a-fb81-4c98-944e-01b7d04a6788","sha256":"78f21586bf9bcbecc6126bfa51b26a10256fbdee2bee019a698582073f63bf65","status":"UPLOADED","run_id":"cw-final-01"}
+[2026-12-20T13:54:15.94272679Z] upload 32a5957a-fb81-4c98-944e-01b7d04a6788 BACKED_UP
+Deleted original object for the recovery exercise: originals/cw-final-01/32a5957a-fb81-4c98-944e-01b7d04a6788/b8_smoke.txt
+{"file_id":"32a5957a-fb81-4c98-944e-01b7d04a6788","status":"RESTORED","restored_key":"restored/cw-final-01/32a5957a-fb81-4c98-944e-01b7d04a6788/b8_smoke.txt","sha256":"78f21586bf9bcbecc6126bfa51b26a10256fbdee2bee019a698582073f63bf65","original_present":false,"run_id":"cw-final-01"}
+78f21586bf9bcbecc6126bfa51b26a10256fbdee2bee019a698582073f63bf65  /tmp/tmp.C3EpmvCGXq
+78f21586bf9bcbecc6126bfa51b26a10256fbdee2bee019a698582073f63bf65  /tmp/tmp.C3EpmvCGXq.restored
+[2026-12-20T13:54:15.734452544Z] restore byte-identical
+[2026-12-20T13:54:15.739012721Z] 5. redeploy: down (volumes kept) + up
+accounts=34 transfers=534 ledger_entries=1068 total_balance=124980.00 ok=True
+files=545
+ Container campus-wallet-api-1 Stopping 
+ Container campus-wallet-yb3-1 Stopping 
+ Container campus-wallet-backup-worker-2-1 Stopping 
+ Container campus-wallet-backup-worker-1-1 Stopping 
+ Container campus-wallet-yb2-1 Stopping 
+ Container campus-wallet-api-1 Stopped 
+ Container campus-wallet-api-1 Removing 
+ Container campus-wallet-yb3-1 Stopped 
+ Container campus-wallet-yb3-1 Removing 
+ Container campus-wallet-api-1 Removed 
+ Container campus-wallet-yb3-1 Removed 
+ Container campus-wallet-yb2-1 Stopped 
+ Container campus-wallet-yb2-1 Removing 
+ Container campus-wallet-yb2-1 Removed 
+ Container campus-wallet-backup-worker-1-1 Stopped 
+ Container campus-wallet-backup-worker-1-1 Removing 
+ Container campus-wallet-backup-worker-1-1 Removed 
+ Container campus-wallet-backup-worker-2-1 Stopped 
+ Container campus-wallet-backup-worker-2-1 Removing 
+ Container campus-wallet-backup-worker-2-1 Removed 
+ Container campus-wallet-yb1-1 Stopping 
+ Container campus-wallet-minio-1 Stopping 
+ Container campus-wallet-minio-1 Stopped 
+ Container campus-wallet-minio-1 Removing 
+ Container campus-wallet-minio-1 Removed 
+ Container campus-wallet-yb1-1 Stopped 
+ Container campus-wallet-yb1-1 Removing 
+ Container campus-wallet-yb1-1 Removed 
+ Network campus-wallet_default Removing 
+ Network campus-wallet_default Removed 
+ Network campus-wallet_default Creating 
+ Network campus-wallet_default Created 
+ Container campus-wallet-yb1-1 Creating 
+ Container campus-wallet-minio-1 Creating 
+ Container campus-wallet-minio-1 Created 
+ Container campus-wallet-yb1-1 Created 
+ Container campus-wallet-yb3-1 Creating 
+ Container campus-wallet-backup-worker-1-1 Creating 
+ Container campus-wallet-backup-worker-2-1 Creating 
+ Container campus-wallet-yb2-1 Creating 
+ Container campus-wallet-api-1 Creating 
+ Container campus-wallet-yb2-1 Created 
+ Container campus-wallet-backup-worker-2-1 Created 
+ Container campus-wallet-api-1 Created 
+ Container campus-wallet-backup-worker-1-1 Created 
+ Container campus-wallet-yb3-1 Created 
+ Container campus-wallet-minio-1 Starting 
+ Container campus-wallet-yb1-1 Starting 
+ Container campus-wallet-minio-1 Started 
+ Container campus-wallet-minio-1 Waiting 
+ Container campus-wallet-yb1-1 Started 
+ Container campus-wallet-yb3-1 Starting 
+ Container campus-wallet-yb2-1 Starting 
+ Container campus-wallet-yb1-1 Waiting 
+ Container campus-wallet-yb3-1 Started 
+ Container campus-wallet-yb2-1 Started 
+ Container campus-wallet-minio-1 Healthy 
+ Container campus-wallet-yb1-1 Healthy 
+ Container campus-wallet-api-1 Starting 
+ Container campus-wallet-backup-worker-1-1 Starting 
+ Container campus-wallet-backup-worker-2-1 Starting 
+ Container campus-wallet-api-1 Started 
+ Container campus-wallet-backup-worker-1-1 Started 
+ Container campus-wallet-backup-worker-2-1 Started 
+[2026-12-20T13:54:37.829681789Z] API healthy again
+accounts=34 transfers=534 ledger_entries=1068 total_balance=124980.00 ok=True
+files=545
+[2026-12-20T13:54:38.108189704Z] REDEPLOY OK: wallet and catalogue data survived
+SERVICE           STATUS
+api               Up 3 seconds (health: starting)
+backup-worker-1   Up 2 seconds
+backup-worker-2   Up 2 seconds
+minio             Up 14 seconds (healthy)
+yb1               Up 13 seconds (healthy)
+yb2               Up 13 seconds (healthy)
+yb3               Up 13 seconds (healthy)
+[2026-12-20T13:54:38.255614002Z] B8 done: evidence/final/b8_deploy.txt

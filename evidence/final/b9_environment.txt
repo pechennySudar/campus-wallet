@@ -1,0 +1,17 @@
+date_utc: 2026-12-20T13:53:09.343136050Z
+RUN_ID: cw-final-01
+git: 948d124
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+cpu: 32 cores
+ram: 7.6Gi total, 3.3Gi available
+Docker version 29.9.3, build 5457199
+Docker Compose version v5.7.1
+services:
+api Up 34 seconds (healthy)
+backup-worker-1 Up 32 seconds
+backup-worker-2 Up 32 seconds
+minio Up 37 minutes (healthy)
+yb1 Up About a minute (healthy)
+yb2 Up 7 minutes (healthy)
+yb3 Up 7 minutes (healthy)
+WORKER_DELAY_SECONDS=0 LEASE_SECONDS=15 REQUEST_COUNT=50

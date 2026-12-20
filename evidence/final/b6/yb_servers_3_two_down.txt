@@ -1,0 +1,8 @@
+ysqlsh: error: connection to server at "yb1" (172.18.0.3), port 5433 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+Timed out (yb/rpc/rpc.cc:226): Unable to establish connection to leader master at [yb1:7100,yb2:7100,yb3:7100]. Please verify the addresses and check if server is up, or if you're missing --certs_dir_name.
+
+: Could not locate the leader master: GetLeaderMasterRpc(addrs: [yb1:7100, yb2:7100, yb3:7100], num_attempts: 4) passed its deadline 1913.208s (passed 15.859s of 15.000s): Network error (yb/util/net/dns_resolver.cc:75): Resolve failed yb3: Host not found (authoritative)
+Timed out (yb/rpc/rpc.cc:226): Unable to establish connection to leader master at [yb1:7100,yb2:7100,yb3:7100]. Please verify the addresses and check if server is up, or if you're missing --certs_dir_name.
+
+: Could not locate the leader master: GetLeaderMasterRpc(addrs: [yb1:7100, yb2:7100, yb3:7100], num_attempts: 4) passed its deadline 1929.328s (passed 15.883s of 15.000s): Network error (yb/util/net/dns_resolver.cc:75): Resolve failed yb3: Host not found (authoritative)

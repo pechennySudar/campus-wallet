@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="380" viewBox="0 0 880 380" font-family="Helvetica, Arial, sans-serif">
+<rect width="880" height="380" fill="#ffffff"/>
+<text x="70" y="40" font-size="15" font-weight="600" fill="#191919">Throughput</text>
+<line x1="70" x2="400" y1="310.0" y2="310.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="314.0" font-size="11" fill="#666666" text-anchor="end">0</text>
+<line x1="70" x2="400" y1="262.0" y2="262.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="266.0" font-size="11" fill="#666666" text-anchor="end">5</text>
+<line x1="70" x2="400" y1="214.0" y2="214.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="218.0" font-size="11" fill="#666666" text-anchor="end">10</text>
+<line x1="70" x2="400" y1="166.0" y2="166.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="170.0" font-size="11" fill="#666666" text-anchor="end">15</text>
+<line x1="70" x2="400" y1="118.0" y2="118.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="122.0" font-size="11" fill="#666666" text-anchor="end">20</text>
+<line x1="70" x2="400" y1="70.0" y2="70.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="74.0" font-size="11" fill="#666666" text-anchor="end">25</text>
+<text x="20" y="190.0" font-size="11" fill="#666666" transform="rotate(-90 20 190.0)" text-anchor="middle">requests / s</text>
+<text x="125.0" y="328" font-size="12" fill="#191919" text-anchor="middle">1 client</text>
+<path d="M108.0,310 V246.0 Q108.0,242.0 112.0,242.0 H138.0 Q142.0,242.0 142.0,246.0 V310 Z" fill="#257de0"><title>req/s, 1 clients: 7.08 requests / s</title></path>
+<text x="125.0" y="237.0" font-size="11" fill="#191919" text-anchor="middle">7.08</text>
+<text x="235.0" y="328" font-size="12" fill="#191919" text-anchor="middle">5 clients</text>
+<path d="M218.0,310 V131.0 Q218.0,127.0 222.0,127.0 H248.0 Q252.0,127.0 252.0,131.0 V310 Z" fill="#257de0"><title>req/s, 5 clients: 19.06 requests / s</title></path>
+<text x="235.0" y="122.0" font-size="11" fill="#191919" text-anchor="middle">19.06</text>
+<text x="345.0" y="328" font-size="12" fill="#191919" text-anchor="middle">10 clients</text>
+<path d="M328.0,310 V132.2 Q328.0,128.2 332.0,128.2 H358.0 Q362.0,128.2 362.0,132.2 V310 Z" fill="#257de0"><title>req/s, 10 clients: 18.94 requests / s</title></path>
+<text x="345.0" y="123.2" font-size="11" fill="#191919" text-anchor="middle">18.94</text>
+<line x1="70" x2="400" y1="310" y2="310" stroke="#666666" stroke-width="1"/>
+<text x="510" y="40" font-size="15" font-weight="600" fill="#191919">Latency</text>
+<line x1="510" x2="840" y1="310.0" y2="310.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="314.0" font-size="11" fill="#666666" text-anchor="end">0</text>
+<line x1="510" x2="840" y1="262.0" y2="262.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="266.0" font-size="11" fill="#666666" text-anchor="end">200</text>
+<line x1="510" x2="840" y1="214.0" y2="214.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="218.0" font-size="11" fill="#666666" text-anchor="end">400</text>
+<line x1="510" x2="840" y1="166.0" y2="166.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="170.0" font-size="11" fill="#666666" text-anchor="end">600</text>
+<line x1="510" x2="840" y1="118.0" y2="118.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="122.0" font-size="11" fill="#666666" text-anchor="end">800</text>
+<line x1="510" x2="840" y1="70.0" y2="70.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="74.0" font-size="11" fill="#666666" text-anchor="end">1000</text>
+<text x="460" y="190.0" font-size="11" fill="#666666" transform="rotate(-90 460 190.0)" text-anchor="middle">ms</text>
+<text x="565.0" y="328" font-size="12" fill="#191919" text-anchor="middle">1 client</text>
+<path d="M530.0,310 V280.0 Q530.0,276.0 534.0,276.0 H560.0 Q564.0,276.0 564.0,280.0 V310 Z" fill="#257de0"><title>median, 1 clients: 141.54 ms</title></path>
+<text x="547.0" y="271.0" font-size="11" fill="#191919" text-anchor="middle">141.54</text>
+<path d="M566.0,310 V278.7 Q566.0,274.7 570.0,274.7 H596.0 Q600.0,274.7 600.0,278.7 V310 Z" fill="#f47230"><title>p95, 1 clients: 146.89 ms</title></path>
+<text x="583.0" y="269.7" font-size="11" fill="#191919" text-anchor="middle">146.89</text>
+<text x="675.0" y="328" font-size="12" fill="#191919" text-anchor="middle">5 clients</text>
+<path d="M640.0,310 V253.8 Q640.0,249.8 644.0,249.8 H670.0 Q674.0,249.8 674.0,253.8 V310 Z" fill="#257de0"><title>median, 5 clients: 250.97 ms</title></path>
+<text x="657.0" y="244.8" font-size="11" fill="#191919" text-anchor="middle">250.97</text>
+<path d="M676.0,310 V239.6 Q676.0,235.6 680.0,235.6 H706.0 Q710.0,235.6 710.0,239.6 V310 Z" fill="#f47230"><title>p95, 5 clients: 310.13 ms</title></path>
+<text x="693.0" y="230.6" font-size="11" fill="#191919" text-anchor="middle">310.13</text>
+<text x="785.0" y="328" font-size="12" fill="#191919" text-anchor="middle">10 clients</text>
+<path d="M750.0,310 V204.3 Q750.0,200.3 754.0,200.3 H780.0 Q784.0,200.3 784.0,204.3 V310 Z" fill="#257de0"><title>median, 10 clients: 457.06 ms</title></path>
+<text x="767.0" y="195.3" font-size="11" fill="#191919" text-anchor="middle">457.06</text>
+<path d="M786.0,310 V107.2 Q786.0,103.2 790.0,103.2 H816.0 Q820.0,103.2 820.0,107.2 V310 Z" fill="#f47230"><title>p95, 10 clients: 861.85 ms</title></path>
+<text x="803.0" y="98.2" font-size="11" fill="#191919" text-anchor="middle">861.85</text>
+<line x1="510" x2="840" y1="310" y2="310" stroke="#666666" stroke-width="1"/>
+<rect x="690" y="46" width="10" height="10" rx="2" fill="#257de0"/><text x="705" y="55" font-size="12" fill="#191919">median</text>
+<rect x="770" y="46" width="10" height="10" rx="2" fill="#f47230"/><text x="785" y="55" font-size="12" fill="#191919">p95</text>
+<text x="70" y="366" font-size="11" fill="#666666">POST /transfers, 50 requests per level, 1.00 per transfer, unique idempotency keys; errors across all levels: 0. Source: evidence/final/b9_load.jsonl</text>
+</svg>

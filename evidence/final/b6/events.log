@@ -1,0 +1,143 @@
+[2026-12-20T13:42:23.130586440Z] B6 RUN_ID=cw-final-01
+Docker Compose version v5.7.1
+Docker version 29.9.3, build 5457199
+/ Fetching status...- Fetching status...\ Fetching status...| Fetching status...[2K
++-----------------------------------------------------------------------------------------+
+|                                        yugabyted                                        |
++-----------------------------------------------------------------------------------------+
+| Status     : Running.                                                                   |
+| YSQL Status: Ready                                                                      |
+| Replication Factor: 3                                                                          |
+| YugabyteDB UI: http://yb1:15433                                                           |
+| JDBC       : jdbc:postgresql://yb1:5433/yugabyte?user=yugabyte&password=yugabyte        |
+| YSQL       : bin/ysqlsh -h yb1  -U yugabyte -d yugabyte                                 |
+| YCQL       : bin/ycqlsh yb1 9042 -u cassandra                                           |
+| Data Dir   : /home/yugabyte/yb_data/data                                                |
+| Log Dir    : /home/yugabyte/yb_data/logs                                                |
+| Universe UUID: 5e4f72d1-615e-4d85-b339-eaa0e21b3d5f                                       |
++-----------------------------------------------------------------------------------------+
+[2026-12-20T13:42:23.927056548Z] probe accounts sender=082b79a9-9be9-4277-bce2-f2a619ff2ef2 receiver=b448a4c9-8992-4c5d-8731-8c9e04a8015b
+reconcile ok= True total= 104880.00 transfers= 14
+ host | port | node_type | cloud  |   region    | zone  
+------+------+-----------+--------+-------------+-------
+ yb1  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb2  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb3  | 5433 | primary   | cloud1 | datacenter1 | rack1
+(3 rows)
+
+Tablet Server UUID               RPC Host/Port Heartbeat delay Status   Reads/s  Writes/s Uptime   SST total size  SST uncomp size SST #files      Memory   Broadcast Host/Port 
+24b4f0395b7443df911dd38cb68ba8c7 yb1:9100 0.56s           ALIVE    0.17     0.33     1612     163.81 KB       530.78 KB       2               99.85 MB yb1:9100
+d08bf104379644ec94c394e04515d7b3 yb2:9100 0.56s           ALIVE    1.60     0.00     1613     163.81 KB       530.78 KB       2               76.00 MB yb2:9100
+8c4ceca891794e2ab15ca37a7692ac81 yb3:9100 0.56s           ALIVE    0.00     0.00     1604     163.81 KB       530.78 KB       2               75.15 MB yb3:9100
+Master UUID                      	RPC Host/Port        	State    	Role 	Broadcast Host/Port 
+f743ed5fa2bb4e639620b4e937de606a 	yb1:7100             	ALIVE    	LEADER 	yb1:7100            
+f31c637164ee476fbc1cab428e63d955 	yb2:7100             	ALIVE    	FOLLOWER 	yb2:7100            
+808cfa18047f42f0a199e1f22a2c0333 	yb3:7100             	ALIVE    	FOLLOWER 	yb3:7100            
+tablet leaders per node:  3 yb2:9100  2 yb3:9100 
+[2026-12-20T13:42:26.17499955Z] node to fail in phase 1: yb2
+[2026-12-20T13:42:26.20029471Z] starting write probe (one 0.01 transfer every 0.5 s)
+[2026-12-20T13:42:46.28755866Z] PHASE 1: stop yb2
+ Container campus-wallet-yb2-1 Stopping 
+ Container campus-wallet-yb2-1 Stopped 
+[2026-12-20T13:43:07.705257196Z] no tablet leaders left on yb2 after ~21 s (1 s polling)
+tablet leaders per node:  1 yb1:9100  4 yb3:9100 
+ host | port | node_type | cloud  |   region    | zone  
+------+------+-----------+--------+-------------+-------
+ yb1  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb2  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb3  | 5433 | primary   | cloud1 | datacenter1 | rack1
+(3 rows)
+
+Tablet Server UUID               RPC Host/Port Heartbeat delay Status   Reads/s  Writes/s Uptime   SST total size  SST uncomp size SST #files      Memory   Broadcast Host/Port 
+24b4f0395b7443df911dd38cb68ba8c7 yb1:9100 0.57s           ALIVE    0.33     2.00     1677     163.81 KB       530.78 KB       2               101.85 MB yb1:9100
+d08bf104379644ec94c394e04515d7b3 yb2:9100 43.91s          ALIVE    24.58    21.98    1634     163.81 KB       530.78 KB       2               77.73 MB yb2:9100
+8c4ceca891794e2ab15ca37a7692ac81 yb3:9100 0.57s           ALIVE    2.50     1.83     1669     163.81 KB       530.78 KB       2               74.06 MB yb3:9100
+Master UUID                      	RPC Host/Port        	State    	Role 	Broadcast Host/Port 
+f743ed5fa2bb4e639620b4e937de606a 	yb1:7100             	ALIVE    	LEADER 	yb1:7100            
+f31c637164ee476fbc1cab428e63d955 	yb2:7100             	NETWORK_ERROR 	UNKNOWN 	N/A                 
+808cfa18047f42f0a199e1f22a2c0333 	yb3:7100             	ALIVE    	FOLLOWER 	yb3:7100            
+[2026-12-20T13:43:46.375995741Z] PHASE 2: start yb2
+ Container campus-wallet-yb2-1 Starting 
+ Container campus-wallet-yb2-1 Started 
+[2026-12-20T13:43:53.307527085Z] yb2 healthy
+ host | port | node_type | cloud  |   region    | zone  
+------+------+-----------+--------+-------------+-------
+ yb1  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb2  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb3  | 5433 | primary   | cloud1 | datacenter1 | rack1
+(3 rows)
+
+Tablet Server UUID               RPC Host/Port Heartbeat delay Status   Reads/s  Writes/s Uptime   SST total size  SST uncomp size SST #files      Memory   Broadcast Host/Port 
+24b4f0395b7443df911dd38cb68ba8c7 yb1:9100 0.14s           ALIVE    8.00     6.33     1733     163.81 KB       530.78 KB       2               118.60 MB yb1:9100
+d08bf104379644ec94c394e04515d7b3 yb2:9100 0.14s           ALIVE    2.00     17.99    36       163.81 KB       530.78 KB       2               82.83 MB yb2:9100
+8c4ceca891794e2ab15ca37a7692ac81 yb3:9100 0.14s           ALIVE    30.83    24.17    1725     163.81 KB       530.78 KB       2               90.28 MB yb3:9100
+Master UUID                      	RPC Host/Port        	State    	Role 	Broadcast Host/Port 
+f743ed5fa2bb4e639620b4e937de606a 	yb1:7100             	ALIVE    	LEADER 	yb1:7100            
+f31c637164ee476fbc1cab428e63d955 	yb2:7100             	ALIVE    	FOLLOWER 	yb2:7100            
+808cfa18047f42f0a199e1f22a2c0333 	yb3:7100             	ALIVE    	FOLLOWER 	yb3:7100            
+tablet leaders per node:  1 yb1:9100  1 yb2:9100  3 yb3:9100 
+[2026-12-20T13:44:25.250544564Z] PHASE 3: stop yb2 AND yb3 (majority lost)
+ Container campus-wallet-yb3-1 Stopping 
+ Container campus-wallet-yb2-1 Stopping 
+ Container campus-wallet-yb3-1 Stopped 
+ Container campus-wallet-yb2-1 Stopped 
+ysqlsh: error: connection to server at "yb1" (172.18.0.3), port 5433 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+Timed out (yb/rpc/rpc.cc:226): Unable to establish connection to leader master at [yb1:7100,yb2:7100,yb3:7100]. Please verify the addresses and check if server is up, or if you're missing --certs_dir_name.
+
+: Could not locate the leader master: GetLeaderMasterRpc(addrs: [yb1:7100, yb2:7100, yb3:7100], num_attempts: 4) passed its deadline 1913.208s (passed 15.859s of 15.000s): Network error (yb/util/net/dns_resolver.cc:75): Resolve failed yb3: Host not found (authoritative)
+Timed out (yb/rpc/rpc.cc:226): Unable to establish connection to leader master at [yb1:7100,yb2:7100,yb3:7100]. Please verify the addresses and check if server is up, or if you're missing --certs_dir_name.
+
+: Could not locate the leader master: GetLeaderMasterRpc(addrs: [yb1:7100, yb2:7100, yb3:7100], num_attempts: 4) passed its deadline 1929.328s (passed 15.883s of 15.000s): Network error (yb/util/net/dns_resolver.cc:75): Resolve failed yb3: Host not found (authoritative)
+[2026-12-20T13:45:31.170070602Z] API health with two nodes down:
+{"detail":"Dependency unavailable: OperationalError"}
+[2026-12-20T13:45:39.119723625Z] PHASE 4: start yb2 and yb3
+717555326c65fc2a16d56423fcbb118d55f4e6f3667ae4b3f44ed8a033e05210
+fcca444f25bac868b247ec3ded9bf2f4fd53acfad113476f70d43b16b7393e0b
+[2026-12-20T13:45:50.757721272Z] yb2 and yb3 healthy
+ysqlsh: error: connection to server at "yb1" (172.18.0.3), port 5433 failed: timeout expired
+Tablet Server UUID               RPC Host/Port Heartbeat delay Status   Reads/s  Writes/s Uptime   SST total size  SST uncomp size SST #files      Memory   Broadcast Host/Port 
+24b4f0395b7443df911dd38cb68ba8c7 yb1:9100 0.92s           ALIVE    2.00     2.17     1892     163.81 KB       530.78 KB       2               133.91 MB yb1:9100
+d08bf104379644ec94c394e04515d7b3 yb2:9100 0.92s           ALIVE    3.16     2.00     79       67.00 KB        68.67 KB        1               89.88 MB yb2:9100
+8c4ceca891794e2ab15ca37a7692ac81 yb3:9100 0.92s           ALIVE    0.00     0.17     79       163.81 KB       530.78 KB       2               79.54 MB yb3:9100
+Master UUID                      	RPC Host/Port        	State    	Role 	Broadcast Host/Port 
+f743ed5fa2bb4e639620b4e937de606a 	yb1:7100             	ALIVE    	FOLLOWER 	yb1:7100            
+f31c637164ee476fbc1cab428e63d955 	yb2:7100             	ALIVE    	LEADER 	yb2:7100            
+808cfa18047f42f0a199e1f22a2c0333 	yb3:7100             	ALIVE    	FOLLOWER 	yb3:7100            
+tablet leaders per node:  2 yb1:9100  3 yb2:9100 
+
+[2026-12-20T13:47:02.517865235Z] probe stopped
+reconcile ok= True total= 104880.00 transfers= 158
+{
+  "file": "evidence/final/b6/probe.csv",
+  "requests": 148,
+  "ok": 143,
+  "failed": 5,
+  "status_codes": {
+    "201": 143,
+    "503": 3,
+    "ERR": 2
+  },
+  "latency_ok": {
+    "n": 143,
+    "median_ms": 137.3,
+    "p95_ms": 5135.4,
+    "max_ms": 6048.2
+  },
+  "slow_ok_over_1s": 26,
+  "failure_windows": [
+    {
+      "from_utc": "2026-12-20T13:43:01.543+00:00",
+      "to_utc": "2026-12-20T13:43:01.543+00:00",
+      "requests": 1,
+      "window_seconds": 15.3
+    },
+    {
+      "from_utc": "2026-12-20T13:44:55.391+00:00",
+      "to_utc": "2026-12-20T13:45:43.950+00:00",
+      "requests": 4,
+      "window_seconds": 78.6
+    }
+  ]
+}
+[2026-12-20T13:47:08.42825687Z] B6 done. Phase timestamps are in this log; probe rows in probe.csv.

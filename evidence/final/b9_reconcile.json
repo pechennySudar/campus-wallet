@@ -1,0 +1,12 @@
+{
+  "run_id": "cw-final-01",
+  "accounts": 32,
+  "transfers": 533,
+  "ledger_entries": 1066,
+  "total_balance": "124880.00",
+  "total_initial": "124880.00",
+  "value_conserved": true,
+  "unbalanced_transfers": [],
+  "account_drift": [],
+  "ok": true
+}

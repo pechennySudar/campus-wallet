@@ -1,0 +1,15 @@
+## accounts
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+246c8edb23244d58b40fcb63f6e54872 	hash_split: [0x0000, 0xFFFF]                             	yb2:9100        	d08bf104379644ec94c394e04515d7b3
+## transfers
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+6fe5da42e3bb4869a851723912ca61ca 	hash_split: [0x0000, 0xFFFF]                             	yb1:9100        	24b4f0395b7443df911dd38cb68ba8c7
+## ledger_entries
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+0928238e354344afaed9395328847d71 	hash_split: [0x0000, 0xFFFF]                             	yb1:9100        	24b4f0395b7443df911dd38cb68ba8c7
+## files
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+2844ea6dc1b54471b078d9b52f22458a 	hash_split: [0x0000, 0xFFFF]                             	yb2:9100        	d08bf104379644ec94c394e04515d7b3
+## backup_jobs
+Tablet-UUID                      	Range                                                    	Leader-IP       	Leader-UUID
+d4b30d11833046cb93ba8c72190ae90f 	hash_split: [0x0000, 0xFFFF]                             	yb2:9100        	d08bf104379644ec94c394e04515d7b3

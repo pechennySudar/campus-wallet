@@ -1,0 +1,32 @@
+{
+  "file": "evidence/final/b6/probe.csv",
+  "requests": 148,
+  "ok": 143,
+  "failed": 5,
+  "status_codes": {
+    "201": 143,
+    "503": 3,
+    "ERR": 2
+  },
+  "latency_ok": {
+    "n": 143,
+    "median_ms": 137.3,
+    "p95_ms": 5135.4,
+    "max_ms": 6048.2
+  },
+  "slow_ok_over_1s": 26,
+  "failure_windows": [
+    {
+      "from_utc": "2026-12-20T13:43:01.543+00:00",
+      "to_utc": "2026-12-20T13:43:01.543+00:00",
+      "requests": 1,
+      "window_seconds": 15.3
+    },
+    {
+      "from_utc": "2026-12-20T13:44:55.391+00:00",
+      "to_utc": "2026-12-20T13:45:43.950+00:00",
+      "requests": 4,
+      "window_seconds": 78.6
+    }
+  ]
+}

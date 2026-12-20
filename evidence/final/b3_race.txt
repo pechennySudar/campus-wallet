@@ -1,0 +1,14 @@
+[2026-12-20T13:23:59.249414306Z] poor=c6a7d390-b0d7-4ab4-b754-eb186c060170 receiver1=3d6f7c9a-3401-4b2e-92b8-ad6ee39b596a receiver2=8c90c01a-0a31-4453-b331-5a2f61d97318
+[2026-12-20T13:23:59.251965183Z] sending both requests concurrently
+2026-12-20T13:23:59.384656532Z race-A-cw-final-01-1797773039 HTTP201 {"transfer_id":"3c16f2ec-0868-4914-8427-63de80a17326","run_id":"cw-final-01","idempotency_key":"race-A-cw-final-01-1797773039","from_account":"c6a7d390-b0d7-4ab4-b754-eb186c060170","to_account":"3d6f7c9a-3401-4b2e-92b8-ad6ee39b596a","amount":"80.00","status":"RECEIPT_PENDING","receipt":{"file_id":"8c5594bc-8da6-4077-9cda-7c6269cc2954","run_id":"cw-final-01","owner_name":"wallet-service","original_name":"receipt-3c16f2ec-0868-4914-8427-63de80a17326.json","file_kind":"RECEIPT","transfer_id":"3c16f2ec-0868-4914-8427-63de80a17326","sha256":null,"size_bytes":null,"status":"PENDING"}}
+2026-12-20T13:23:59.388277231Z race-B-cw-final-01-1797773039 HTTP409 {"detail":"Insufficient balance"}
+[2026-12-20T13:23:59.396072062Z] balances after the race:
+{"account_id":"c6a7d390-b0d7-4ab4-b754-eb186c060170","owner_name":"poor-cw-final-01-1797773039","balance":"20.00","run_id":"cw-final-01"}
+{"account_id":"3d6f7c9a-3401-4b2e-92b8-ad6ee39b596a","owner_name":"receiver1-cw-final-01-1797773039","balance":"80.00","run_id":"cw-final-01"}
+{"account_id":"8c90c01a-0a31-4453-b331-5a2f61d97318","owner_name":"receiver2-cw-final-01-1797773039","balance":"0.00","run_id":"cw-final-01"}
+[2026-12-20T13:23:59.570070620Z] transfers from the poor account (expect exactly 1):
+             transfer_id              |        idempotency_key        | amount |    status     
+--------------------------------------+-------------------------------+--------+---------------
+ 3c16f2ec-0868-4914-8427-63de80a17326 | race-A-cw-final-01-1797773039 |  80.00 | RECEIPT_READY
+(1 row)
+

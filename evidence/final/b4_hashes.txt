@@ -1,0 +1,2 @@
+46523b16fec1f653cb9107d7bc817d44de8cf2225fbd35b1d2ecd869c5211822  /tmp/receipt-original.json
+46523b16fec1f653cb9107d7bc817d44de8cf2225fbd35b1d2ecd869c5211822  /tmp/receipt-backup.json

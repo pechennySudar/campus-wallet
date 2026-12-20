@@ -1,0 +1,15 @@
+ host | port | node_type | cloud  |   region    | zone  
+------+------+-----------+--------+-------------+-------
+ yb1  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb2  | 5433 | primary   | cloud1 | datacenter1 | rack1
+ yb3  | 5433 | primary   | cloud1 | datacenter1 | rack1
+(3 rows)
+
+Tablet Server UUID               RPC Host/Port Heartbeat delay Status   Reads/s  Writes/s Uptime   SST total size  SST uncomp size SST #files      Memory   Broadcast Host/Port 
+24b4f0395b7443df911dd38cb68ba8c7 yb1:9100 0.14s           ALIVE    8.00     6.33     1733     163.81 KB       530.78 KB       2               118.60 MB yb1:9100
+d08bf104379644ec94c394e04515d7b3 yb2:9100 0.14s           ALIVE    2.00     17.99    36       163.81 KB       530.78 KB       2               82.83 MB yb2:9100
+8c4ceca891794e2ab15ca37a7692ac81 yb3:9100 0.14s           ALIVE    30.83    24.17    1725     163.81 KB       530.78 KB       2               90.28 MB yb3:9100
+Master UUID                      	RPC Host/Port        	State    	Role 	Broadcast Host/Port 
+f743ed5fa2bb4e639620b4e937de606a 	yb1:7100             	ALIVE    	LEADER 	yb1:7100            
+f31c637164ee476fbc1cab428e63d955 	yb2:7100             	ALIVE    	FOLLOWER 	yb2:7100            
+808cfa18047f42f0a199e1f22a2c0333 	yb3:7100             	ALIVE    	FOLLOWER 	yb3:7100            

@@ -1,0 +1,21 @@
+{
+  "amount": "25.00",
+  "from_account": "e47175c3-eafb-4d18-b8b4-a05cbe098c48",
+  "idempotency_key": "pay-cw-final-01-001",
+  "ledger": [
+    {
+      "account_id": "ae6c73a5-8098-4811-b84b-14f105734c47",
+      "amount": "25.00",
+      "direction": "CREDIT"
+    },
+    {
+      "account_id": "e47175c3-eafb-4d18-b8b4-a05cbe098c48",
+      "amount": "25.00",
+      "direction": "DEBIT"
+    }
+  ],
+  "receipt_version": 1,
+  "run_id": "cw-final-01",
+  "to_account": "ae6c73a5-8098-4811-b84b-14f105734c47",
+  "transfer_id": "62cf693e-ed14-4c8f-a531-99630de10cb5"
+}
