@@ -1,8 +1,11 @@
-# Campus Wallet endterm stack: one YugabyteDB node, MinIO, the API and one backup worker.
+# Campus Wallet final stack.
+#   docker compose up -d                      endterm topology: yb1, minio, api, backup-worker-1
+#   docker compose --profile cluster up -d    final topology: + yb2, yb3, backup-worker-2
 x-app-env: &app-env
   RUN_ID: ${RUN_ID:?set RUN_ID}
   ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN}
-  DATABASE_URL: ${DATABASE_URL:-postgresql://yugabyte:yugabyte@yb1:5433/yugabyte}
+  # Multi-host URL: libpq tries yb1, then yb2, then yb3 (B1).
+  DATABASE_URL: ${DATABASE_URL:-postgresql://yugabyte:yugabyte@yb1:5433,yb2:5433,yb3:5433/yugabyte?target_session_attrs=any}
   S3_BUCKET: ${S3_BUCKET:?set S3_BUCKET}
   S3_ENDPOINT_URL: ${S3_ENDPOINT_URL_INTERNAL:-http://minio:9000}
   AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?set AWS_ACCESS_KEY_ID}
@@ -10,14 +13,18 @@ x-app-env: &app-env
   AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
   LEASE_SECONDS: ${LEASE_SECONDS:-15}
 
+# Same pinned image on every database node.
+x-yb: &yb
+  image: yugabytedb/yugabyte:2026.1.3.2-b1
+  # The image runs as uid 10001 and has no yb_data directory, so a fresh named volume is
+  # root-owned and yugabyted fails with "Permission denied ... yb_data/conf".
+  user: root
+  restart: unless-stopped
+
 services:
   yb1:
-    image: yugabytedb/yugabyte:2026.1.3.2-b1
+    <<: *yb
     hostname: yb1
-    # This image runs as uid 10001 and has no /home/yugabyte/yb_data directory, so a fresh
-    # named volume is root-owned and yugabyted fails with "Permission denied ... yb_data/conf".
-    # Running the container as root lets it initialise the volume.
-    user: root
     command: bin/yugabyted start --base_dir=/home/yugabyte/yb_data --background=false
     ports: ["5433:5433", "15433:15433"]
     volumes: ["yb1-data:/home/yugabyte/yb_data"]
@@ -27,7 +34,55 @@ services:
       timeout: 5s
       retries: 30
       start_period: 30s
-    restart: unless-stopped
+
+  # yb2/yb3 join yb1. When the third node joins, yugabyted raises the replication
+  # factor to 3; every tablet then has three Raft peers, one of them the leader.
+  #
+  # Start order matters only the FIRST time (empty volume): yb2 waits until yb1 accepts
+  # SQL connections, yb3 waits for yb1 and yb2 (two masters joining at the same moment
+  # can fail with "Unable to add master"), then the node joins. On every later start the node already has its
+  # yugabyted.conf and starts at once. They must NOT wait for yb1 to be healthy: after a
+  # full `down`/`up`, yb1 cannot become ready until a majority of the RF3 masters
+  # (yb1 + yb2 or yb3) is running, so waiting for it would deadlock the cluster.
+  yb2:
+    <<: *yb
+    hostname: yb2
+    profiles: ["cluster"]
+    command: &join
+      - bash
+      - -c
+      - |
+        if [ ! -f /home/yugabyte/yb_data/conf/yugabyted.conf ]; then
+          for h in $$JOIN_AFTER; do
+            echo "first start: waiting for $$h before joining"
+            until postgres/bin/pg_isready -h $$h -U yugabyte -q; do sleep 2; done
+          done
+        fi
+        exec bin/yugabyted start --join=yb1 --base_dir=/home/yugabyte/yb_data --background=false
+    environment: {JOIN_AFTER: "yb1"}
+    volumes: ["yb2-data:/home/yugabyte/yb_data"]
+    depends_on: [yb1]
+    healthcheck:
+      test: ["CMD", "postgres/bin/pg_isready", "-U", "yugabyte", "-h", "yb2"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  yb3:
+    <<: *yb
+    hostname: yb3
+    profiles: ["cluster"]
+    command: *join
+    environment: {JOIN_AFTER: "yb1 yb2"}
+    volumes: ["yb3-data:/home/yugabyte/yb_data"]
+    depends_on: [yb1]
+    healthcheck:
+      test: ["CMD", "postgres/bin/pg_isready", "-U", "yugabyte", "-h", "yb3"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
 
   # Open-source S3-compatible object store, pinned (never :latest).
   # Objects are private: only requests signed with the root credentials can read them.
@@ -72,6 +127,20 @@ services:
     environment:
       <<: *app-env
       WORKER_ID: worker-1
+      WORKER_DELAY_SECONDS: ${WORKER_DELAY_SECONDS:-0}
+    depends_on:
+      yb1: {condition: service_healthy}
+      minio: {condition: service_healthy}
+    restart: unless-stopped
+
+  backup-worker-2:
+    build: .
+    command: python -m app.worker
+    profiles: ["cluster"]
+    environment:
+      <<: *app-env
+      WORKER_ID: worker-2
+      WORKER_DELAY_SECONDS: ${WORKER_DELAY_SECONDS:-0}
     depends_on:
       yb1: {condition: service_healthy}
       minio: {condition: service_healthy}
@@ -79,4 +148,6 @@ services:
 
 volumes:
   yb1-data:
+  yb2-data:
+  yb3-data:
   minio-data:

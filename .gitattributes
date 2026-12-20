@@ -1,0 +1,8 @@
+# Keep LF everywhere: a .sh or Python file checked out with CRLF on Windows fails
+# inside the Linux containers and in bash ("bad interpreter: /bin/bash^M").
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.pptx binary
+*.zip binary

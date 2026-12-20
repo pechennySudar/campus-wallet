@@ -9,3 +9,7 @@ __pycache__/
 sample.txt
 backup-copy.txt
 restored-copy.txt
+# Local B4 receipt downloads.
+receipt-original.json
+receipt-backup.json
+receipt-restored.json
