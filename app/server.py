@@ -1,16 +1,23 @@
-"""FastAPI entrypoint for the endterm file catalogue (routes and response shapes follow Part C)."""
+"""FastAPI entrypoint: wallet + file catalogue (routes and response shapes follow Part C)."""
 import logging
 import uuid
 from contextlib import asynccontextmanager
+from decimal import Decimal
+
+import psycopg
 
 from fastapi import FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field
 
 from .config import settings
 from .db import connect, init_db
 from .models.manifest import ReceiptRecord
+from .models.wallet import public_account
 from .pipeline import PipelineError
 from .pipeline.ingest import ingest_upload
+from .pipeline.ledger import get_transfer, ledger_for, post_transfer
+from .pipeline.reconcile import reconcile
 from .pipeline.recovery import audit_trail, restore
 from .storage import ensure_bucket, is_missing, s3
 
@@ -26,12 +33,30 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="Campus Wallet File Backup and Recovery (endterm)", lifespan=lifespan)
+app = FastAPI(title="Campus Wallet, Receipt Backup and Recovery", lifespan=lifespan)
+
+
+class AccountIn(BaseModel):
+    owner_name: str = Field(min_length=1, max_length=60)
+    initial_balance: Decimal = Field(ge=0, le=999999, decimal_places=2)
+
+
+class TransferIn(BaseModel):
+    from_account: uuid.UUID
+    to_account: uuid.UUID
+    amount: Decimal = Field(gt=0, le=100000, decimal_places=2)
 
 
 @app.exception_handler(PipelineError)
 async def pipeline_error(_request: Request, exc: PipelineError):
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+
+@app.exception_handler(psycopg.OperationalError)
+async def database_unavailable(_request: Request, exc: psycopg.OperationalError):
+    # Honest failure (B6): no quorum / no reachable SQL node means no success response.
+    log.error("[DB-UNAVAILABLE] %s: %s", type(exc).__name__, str(exc).splitlines()[0:1])
+    return JSONResponse(status_code=503, content={"detail": "Database unavailable, retry later"})
 
 
 def require_admin(x_admin_token: str | None):
@@ -58,6 +83,76 @@ def health():
     except Exception as exc:
         raise HTTPException(503, f"Dependency unavailable: {type(exc).__name__}")
 
+
+# Wallet ---------------------------------------------------------------------------
+
+@app.post("/accounts", status_code=201)
+def create_account(body: AccountIn, x_admin_token: str | None = Header(default=None)):
+    require_admin(x_admin_token)
+    account_id = uuid.uuid4()
+    try:
+        with connect() as conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO accounts(account_id,run_id,owner_name,balance,"
+                        "initial_balance) VALUES (%s,%s,%s,%s,%s) RETURNING *",
+                        (account_id, settings.run_id, body.owner_name, body.initial_balance,
+                         body.initial_balance))
+            row = cur.fetchone()
+            conn.commit()
+    except psycopg.errors.UniqueViolation:
+        raise HTTPException(409, "This owner_name already exists in this run")
+    log.info("[ACCOUNT-CREATED] account_id=%s owner=%s balance=%s",
+             account_id, body.owner_name, body.initial_balance)
+    return public_account(row)
+
+
+@app.get("/accounts")
+def list_accounts():
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT * FROM accounts WHERE run_id=%s ORDER BY owner_name",
+                    (settings.run_id,))
+        return [public_account(r) for r in cur.fetchall()]
+
+
+@app.get("/accounts/{account_id}")
+def read_account(account_id: uuid.UUID):
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("SELECT * FROM accounts WHERE account_id=%s AND run_id=%s",
+                    (account_id, settings.run_id))
+        row = cur.fetchone()
+    if not row:
+        raise HTTPException(404, "Account not found")
+    return public_account(row)
+
+
+@app.post("/transfers", status_code=201)
+def transfer(body: TransferIn, idempotency_key: str = Header(alias="Idempotency-Key"),
+             x_admin_token: str | None = Header(default=None)):
+    require_admin(x_admin_token)
+    result, created = post_transfer(body.from_account, body.to_account, body.amount,
+                                    idempotency_key)
+    if not created:
+        log.info("[IDEMPOTENT-REPLAY] key=%s transfer_id=%s", idempotency_key,
+                 result["transfer_id"])
+        return JSONResponse(status_code=200, content=result)
+    return result
+
+
+@app.get("/transfers/{transfer_id}")
+def read_transfer(transfer_id: uuid.UUID):
+    return get_transfer(transfer_id)
+
+
+@app.get("/ledger/{transfer_id}")
+def read_ledger(transfer_id: uuid.UUID):
+    return ledger_for(transfer_id)
+
+
+@app.get("/wallet/reconciliation")
+def wallet_reconciliation():
+    return reconcile()
+
+
+# File catalogue (endterm) ---------------------------------------------------------
 
 @app.post("/files", status_code=201)
 async def upload_file(owner_name: str = "student", file: UploadFile = File(...),

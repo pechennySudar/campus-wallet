@@ -1,6 +1,6 @@
 """Data structures shared by the pipeline stages.
 
-ReceiptRecord     one row of the file catalogue (the "manifest" of an uploaded file)
+ReceiptRecord     one row of the file catalogue (an upload or a wallet receipt)
 ChecksumDigest    a SHA-256 digest plus the size it covers, and its .sha256 sidecar form
 RecoveryAuditEntry one restore attempt, successful or blocked
 ObjectKeys        the three S3 keys of a file; all live in ONE bucket ($S3_BUCKET)
@@ -73,6 +73,7 @@ class ReceiptRecord:
     size_bytes: Optional[int]
     status: str
     file_kind: str = "UPLOAD"
+    transfer_id: Optional[UUID] = None
     original_key: Optional[str] = None
     backup_key: Optional[str] = None
     restored_key: Optional[str] = None
@@ -93,6 +94,7 @@ class ReceiptRecord:
             "owner_name": self.owner_name,
             "original_name": self.original_name,
             "file_kind": self.file_kind,
+            "transfer_id": str(self.transfer_id) if self.transfer_id else None,
             "sha256": self.sha256,
             "size_bytes": self.size_bytes,
             "status": self.status,
