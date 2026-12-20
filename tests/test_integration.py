@@ -1,4 +1,8 @@
-"""Endterm integration tests (Part C). Wallet tests belong to the final project and are omitted."""
+"""Part C integration suite: six tests against the running stack (run inside the api container).
+
+    docker compose exec api pytest -q tests/test_integration.py
+    docker compose exec api pytest -q tests/test_integration.py::test_upload_backup_loss_and_restore
+"""
 import hashlib
 import os
 import time
@@ -20,6 +24,19 @@ s3 = boto3.client(
 )
 
 
+def account(name, balance):
+    response = client.post("/accounts", json={"owner_name": f"{name}-{uuid.uuid4()}",
+                                              "initial_balance": str(balance)}, headers=HEADERS)
+    assert response.status_code == 201, response.text
+    return response.json()["account_id"]
+
+
+def transfer(sender, receiver, amount, key=None):
+    return client.post("/transfers", json={"from_account": sender, "to_account": receiver,
+                                           "amount": str(amount)},
+                       headers={**HEADERS, "Idempotency-Key": key or str(uuid.uuid4())})
+
+
 def wait_file(file_id, wanted, seconds=45):
     deadline = time.time() + seconds
     while time.time() < deadline:
@@ -30,10 +47,48 @@ def wait_file(file_id, wanted, seconds=45):
     pytest.fail(f"File {file_id} did not reach {wanted}")
 
 
+@pytest.fixture(scope="module")
+def wallet():
+    return account("sender", 1000), account("receiver", 50)
+
+
 def test_health():
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["run_id"] == RUN_ID
+
+
+def test_wallet_transfer_and_idempotency(wallet):
+    sender, receiver = wallet
+    key = f"test-{uuid.uuid4()}"
+    first = transfer(sender, receiver, 25, key)
+    second = transfer(sender, receiver, 25, key)
+    assert first.status_code == 201 and second.status_code == 200
+    assert first.json()["transfer_id"] == second.json()["transfer_id"]
+
+
+def test_two_ledger_entries(wallet):
+    sender, receiver = wallet
+    result = transfer(sender, receiver, 5).json()
+    entries = client.get(f"/ledger/{result['transfer_id']}").json()
+    assert len(entries) == 2
+    assert {e["direction"] for e in entries} == {"DEBIT", "CREDIT"}
+
+
+def test_insufficient_balance(wallet):
+    sender, receiver = wallet
+    poor = account("poor", 10)
+    response = transfer(poor, receiver, 11)
+    assert response.status_code == 409
+
+
+def test_receipt_is_backed_up(wallet):
+    sender, receiver = wallet
+    result = transfer(sender, receiver, 3).json()
+    file_id = result["receipt"]["file_id"]
+    details = wait_file(file_id, {"BACKED_UP"})
+    assert details["file"]["file_kind"] == "RECEIPT"
+    assert details["backup_job"]["status"] == "VERIFIED"
 
 
 def test_upload_backup_loss_and_restore():
